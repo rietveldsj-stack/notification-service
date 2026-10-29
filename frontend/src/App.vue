@@ -1,44 +1,38 @@
 <script setup>
-import { ref, computed } from 'vue'
-import LapForm from './LapForm.vue'
-import LapList from './LapList.vue'
+import { ref } from 'vue'
+import NotificationFeed from './components/NotificationFeed.vue';
+import LoginForm from './components/LoginForm.vue';
+import TopicList from './components/TopicList.vue';
 
-let id = 0
+const token = ref(null)
 
-const laps = ref([])
-const sorted = ref(false)
+const topics = ref([
+  {id: 1, name: 'Tech'},
+  {id: 2, name: 'Movies'},
+  {id: 3, name: 'Sports'}])
 
-const sortedLaps = computed(() => {
-  if (sorted.value === false){
-    return laps.value
-  } 
-  else {
-    const lapsCopy = [...laps.value]
-    return lapsCopy.sort((a, b) => a.lapTime - b.lapTime)
-  }
-})
+const notifications = ref([
+  {id: 1, message: 'test test', topicName: 'Tech', createdAt: '2026-10-29T19:30:00'},
+  {id: 2, message: 'test boop', topicName: 'Movies', createdAt: '2026-10-29T19:30:00'},
+  {id: 3, message: 'test blop', topicName: 'Sports', createdAt: '2026-10-29T19:30:00'}
+])
 
-function removeLap(lap){
-  laps.value = laps.value.filter((l) => l !== lap)
+function onLogin(credentials){
+  console.log(credentials)
+  token.value = "12321839213"
 }
 
-function onLap(lap){
-  laps.value.push({
-    id: id++, name: lap.name, lapTime: lap.lapTime
-  })
+function onSubscribe(topicId){
+  console.log(topicId)
 }
-
 </script>
 
 <template>
-  <LapForm  @lap="onLap"/>
-  <span v-if="laps.length === 0">No laps yet</span>
-  <LapList v-else :laps="sortedLaps" @remove="removeLap"/>
-  <br>
-  <button @click="sorted = !sorted">
-    {{ sorted ? 'Go back' : 'Sort the list on fastest time' }}
-  </button>
+  <LoginForm v-if="token === null" @login="onLogin"></LoginForm>
+  <template v-else>
+    <TopicList :topics="topics" @subscribe="onSubscribe"></TopicList>
+    <NotificationFeed :notifications="notifications"> </NotificationFeed>
+  </template>
+  
+  
 </template>
-
-<style>
-</style>
