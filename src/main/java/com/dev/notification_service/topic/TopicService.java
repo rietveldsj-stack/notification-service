@@ -3,6 +3,8 @@ package com.dev.notification_service.topic;
 import com.dev.notification_service.exceptionHandling.ConflictException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class TopicService {
 
@@ -23,5 +25,12 @@ public class TopicService {
                     .build();
 
         return TopicResponse.from(topicRepository.save(topic));
+    }
+
+    public List<TopicResponse> getTopics (){
+
+        return topicRepository.findAll().stream()
+                .map(TopicResponse::from)
+                .toList();
     }
 }
