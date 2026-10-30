@@ -34,3 +34,6 @@ build/
 
 # local config with real credentials - never commit
 src/main/resources/application.properties
+
+### macOS ###
+.DS_Store
