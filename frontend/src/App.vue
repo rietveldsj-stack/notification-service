@@ -30,15 +30,23 @@ async function onLogin(credentials) {
     token.value = data.token
     error.value = ''
     loadTopics()
-    
+
     eventSource = new EventSource(`http://localhost:8083/api/notifications/stream?token=${token.value}`)
-    eventSource.onmessage = function(event){
+    eventSource.onmessage = function (event) {
       notifications.value.unshift(JSON.parse(event.data))
     }
 
   } catch (e) {
     error.value = 'Server not reachable'
   }
+}
+
+function onLogout(){
+  eventSource.close()
+  token.value = null
+  topics.value = []
+  notifications.value = []
+  error.value = ''
 }
 
 async function loadTopics() {
@@ -67,10 +75,10 @@ async function onSubscribe(topicId) {
   try {
     const res = await fetch(`http://localhost:8083/api/subscriptions/${topicId}`, {
       method: 'POST',
-      headers: {'Authorization' : `Bearer ${token.value}`}
+      headers: { 'Authorization': `Bearer ${token.value}` }
     })
 
-    if(!res.ok){
+    if (!res.ok) {
       const data = await res.json()
       error.value = data.message
       return
@@ -78,8 +86,8 @@ async function onSubscribe(topicId) {
     console.log(res)
     error.value = ''
 
-  } catch (e){
-    error.value ="Could not subscribe"
+  } catch (e) {
+    error.value = "Could not subscribe"
   }
 }
 
@@ -91,6 +99,7 @@ async function onSubscribe(topicId) {
     <TopicList :topics="topics" @subscribe="onSubscribe"></TopicList>
     <p v-if="error">{{ error }}</p>
     <NotificationFeed :notifications="notifications"> </NotificationFeed>
+    <button @click="onLogout">Logout</button>
   </template>
 
 
