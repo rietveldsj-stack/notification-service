@@ -7,10 +7,7 @@ import TopicList from './components/TopicList.vue';
 const token = ref(null)
 const error = ref('')
 
-const topics = ref([
-  { id: 1, name: 'Tech' },
-  { id: 2, name: 'Movies' },
-  { id: 3, name: 'Sports' }])
+const topics = ref([])
 
 const notifications = ref([
   { id: 1, message: 'test test', topicName: 'Tech', createdAt: '2026-10-29T19:30:00' },
@@ -35,10 +32,32 @@ async function onLogin(credentials) {
     const data = await res.json()
     token.value = data.token
     error.value = ''
+    loadTopics()
 
   } catch (e) {
     error.value = 'Server not reachable'
   }
+}
+
+async function loadTopics() {
+
+  try {
+    const res = await fetch('http://localhost:8083/api/topics',
+      { headers: { 'Authorization': `Bearer ${token.value}` } }
+    )
+
+    if (!res.ok) {
+      error.value = "Could not load topics"
+      return
+    }
+
+    const data = await res.json()
+    topics.value = data
+
+  } catch (e) {
+    error.value = "Could not load topics"
+  }
+
 }
 
 
@@ -51,6 +70,7 @@ function onSubscribe(topicId) {
   <LoginForm v-if="token === null" @login="onLogin" :error="error"></LoginForm>
   <template v-else>
     <TopicList :topics="topics" @subscribe="onSubscribe"></TopicList>
+    <p>{{ error }}</p>
     <NotificationFeed :notifications="notifications"> </NotificationFeed>
   </template>
 
