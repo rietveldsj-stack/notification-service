@@ -6,14 +6,11 @@ import TopicList from './components/TopicList.vue';
 
 const token = ref(null)
 const error = ref('')
+let eventSource
 
 const topics = ref([])
 
-const notifications = ref([
-  { id: 1, message: 'test test', topicName: 'Tech', createdAt: '2026-10-29T19:30:00' },
-  { id: 2, message: 'test boop', topicName: 'Movies', createdAt: '2026-10-29T19:30:00' },
-  { id: 3, message: 'test blop', topicName: 'Sports', createdAt: '2026-10-29T19:30:00' }
-])
+const notifications = ref([])
 
 async function onLogin(credentials) {
   try {
@@ -33,6 +30,11 @@ async function onLogin(credentials) {
     token.value = data.token
     error.value = ''
     loadTopics()
+    
+    eventSource = new EventSource(`http://localhost:8083/api/notifications/stream?token=${token.value}`)
+    eventSource.onmessage = function(event){
+      notifications.value.unshift(JSON.parse(event.data))
+    }
 
   } catch (e) {
     error.value = 'Server not reachable'
