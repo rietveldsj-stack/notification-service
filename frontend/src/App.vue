@@ -61,16 +61,33 @@ async function loadTopics() {
 }
 
 
-function onSubscribe(topicId) {
-  console.log(topicId)
+async function onSubscribe(topicId) {
+  try {
+    const res = await fetch(`http://localhost:8083/api/subscriptions/${topicId}`, {
+      method: 'POST',
+      headers: {'Authorization' : `Bearer ${token.value}`}
+    })
+
+    if(!res.ok){
+      const data = await res.json()
+      error.value = data.message
+      return
+    }
+    console.log(res)
+    error.value = ''
+
+  } catch (e){
+    error.value ="Could not subscribe"
+  }
 }
+
 </script>
 
 <template>
   <LoginForm v-if="token === null" @login="onLogin" :error="error"></LoginForm>
   <template v-else>
     <TopicList :topics="topics" @subscribe="onSubscribe"></TopicList>
-    <p>{{ error }}</p>
+    <p v-if="error">{{ error }}</p>
     <NotificationFeed :notifications="notifications"> </NotificationFeed>
   </template>
 
