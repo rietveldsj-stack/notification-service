@@ -64,6 +64,20 @@ every emitter, instead of letting the framework re-serialise per connection.
 - Centralised error handling with a consistent error response body
 - CORS configuration for browser clients
 
+## Frontend
+
+`frontend/` holds a small Vue 3 client, my first Vue project. You log in, see the
+topics, subscribe to them, and notifications appear live at the top of a feed while
+you are connected. Logging out closes the stream.
+
+It uses Vue 3 with `<script setup>` and plain `fetch`, scaffolded with Vite, with no
+router, state library or UI kit. `App.vue` owns the state (token, topics,
+notifications) and the child components only receive props and emit events.
+
+The stream is opened with the browser's `EventSource`, which reconnects on its own
+after a network drop. The trade-off is that `EventSource` cannot send headers, so the
+JWT travels in the URL.
+
 ## Tech stack
 
 | | |
@@ -75,6 +89,7 @@ every emitter, instead of letting the framework re-serialise per connection.
 | Auth | Spring Security + JJWT |
 | Build | Maven |
 | Other | Lombok |
+| Frontend | Vue 3, Vite |
 
 ## API
 
@@ -83,6 +98,7 @@ every emitter, instead of letting the framework re-serialise per connection.
 | `POST` | `/api/auth/register` | — | Register a user |
 | `POST` | `/api/auth/login` | — | Log in, returns a JWT |
 | `POST` | `/api/topics` | ADMIN | Create a topic |
+| `GET` | `/api/topics` | JWT | List all topics |
 | `POST` | `/api/subscriptions/{topicId}` | JWT | Subscribe to a topic |
 | `GET` | `/api/subscriptions` | JWT | List your subscriptions |
 | `POST` | `/api/topics/{topicId}/notifications` | ADMIN | Publish to a topic |
@@ -92,6 +108,8 @@ The stream endpoint takes the JWT as a query parameter rather than an `Authoriza
 header, because the browser `EventSource` API cannot set custom headers.
 
 ## Running it
+
+### Backend
 
 **Prerequisites:** Java 17, Maven, MySQL.
 
@@ -112,8 +130,23 @@ export DB_USERNAME=your_db_user DB_PASSWORD=your_db_password JWT_SECRET=your_bas
 Watching the stream from the command line:
 
 ```bash
-curl -N "http://localhost:8081/api/notifications/stream?token=$JWT"
+curl -N "http://localhost:8083/api/notifications/stream?token=$JWT"
 ```
+
+The backend runs on port 8083; the frontend expects it there.
+
+### Frontend
+
+**Prerequisites:** Node 22.18+ (see `engines` in `frontend/package.json`), and the
+backend running.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The backend's CORS config allows this origin.
 
 ## Tests
 
@@ -122,18 +155,3 @@ curl -N "http://localhost:8081/api/notifications/stream?token=$JWT"
 ```
 
 Unit tests cover the topic and subscription services. Delivery is not yet covered.
-
-## Status and next steps
-
-This is a learning project, not production software. Known gaps I'd address next:
-
-- No tests around SSE delivery or emitter cleanup — the most interesting part is the
-  least tested part
-- The emitter registry is in-process, so this does not survive being run on more than one
-  instance; a shared broker would be needed to fan out across nodes
-- Notifications are persisted but there is no endpoint to read them back, so a user who
-  was offline at publish time cannot retrieve what they missed. A `GET /api/notifications`
-  history endpoint is the obvious next addition
-- No `Last-Event-ID` replay, so a reconnecting client resumes from nothing rather than
-  from where it left off
-- `logging.level.org.springframework.security=DEBUG` is a development setting
