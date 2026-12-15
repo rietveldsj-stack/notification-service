@@ -1,5 +1,6 @@
 package com.dev.notification_service.security;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +25,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     public JwtAuthFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+
     }
 
     @Override
@@ -33,14 +35,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")){
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = authHeader.substring("Bearer ".length());
 
-        String username = jwtUtil.extractUsername(token);
+        String username = null;
+
+        try {
+            username = jwtUtil.extractUsername(token);
+
+        } catch (JwtException exception) {
+            // invalid token: continue unauthenticated
+        }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 

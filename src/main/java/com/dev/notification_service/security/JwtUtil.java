@@ -1,6 +1,7 @@
 package com.dev.notification_service.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -35,7 +36,14 @@ public class JwtUtil {
     }
 
     public String extractUsername(String token) {
-        return extractAllClaims(token).getSubject();
+
+
+        try{
+            return extractAllClaims(token).getSubject();
+
+        } catch (IllegalArgumentException exception){
+            throw new JwtException("Invalid or expired token", exception);
+        }
     }
 
     private Claims extractAllClaims(String token) {

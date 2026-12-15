@@ -1,5 +1,6 @@
 package com.dev.notification_service.exceptionHandling;
 
+import io.jsonwebtoken.JwtException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -52,4 +53,9 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(message);
     }
 
+    @ExceptionHandler(JwtException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse handleJwtException(JwtException ex){
+        return new ErrorResponse("Invalid or expired token");
+    }
 }
