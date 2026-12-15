@@ -36,12 +36,10 @@ public class JwtUtil {
     }
 
     public String extractUsername(String token) {
-
-
-        try{
+        try {
             return extractAllClaims(token).getSubject();
 
-        } catch (IllegalArgumentException exception){
+        } catch (IllegalArgumentException exception) {
             throw new JwtException("Invalid or expired token", exception);
         }
     }
