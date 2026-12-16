@@ -7,6 +7,7 @@ import com.dev.notification_service.topic.Topic;
 import com.dev.notification_service.topic.TopicRepository;
 import com.dev.notification_service.user.User;
 import com.dev.notification_service.user.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class NotificationService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void publish (Long topicId, String message) {
 
         Topic topic = topicRepository.findById(topicId).orElseThrow(() -> new NotFoundException("Topic not found"));

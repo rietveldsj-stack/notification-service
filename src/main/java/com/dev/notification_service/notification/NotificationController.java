@@ -2,7 +2,6 @@ package com.dev.notification_service.notification;
 
 import com.dev.notification_service.security.JwtUtil;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -18,7 +17,6 @@ public class NotificationController {
     }
 
     @PostMapping("/api/topics/{topicId}/notifications")
-    @PreAuthorize("hasRole('ADMIN')")
     public void publish (@Valid @RequestBody PublishRequest request,
                                  @PathVariable Long topicId) {
 
