@@ -7,6 +7,7 @@ import com.dev.notification_service.topic.Topic;
 import com.dev.notification_service.topic.TopicRepository;
 import com.dev.notification_service.user.User;
 import com.dev.notification_service.user.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -23,15 +24,17 @@ public class NotificationService {
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
     private final SseService sseService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public NotificationService(NotificationRepository notificationRepository, TopicRepository topicRepository,
                                SubscriptionRepository subscriptionRepository, UserRepository userRepository,
-                               SseService sseService) {
+                               SseService sseService, ApplicationEventPublisher eventPublisher) {
         this.notificationRepository = notificationRepository;
         this.topicRepository = topicRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.userRepository = userRepository;
         this.sseService = sseService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -52,7 +55,7 @@ public class NotificationService {
 
         notificationRepository.saveAll(notifications);
         notifications.forEach(n ->
-                sseService.sendToUser(n.getUser().getId(), NotificationResponse.from(n)));
+                eventPublisher.publishEvent(new PublishEvent(n.getUser().getId(), NotificationResponse.from(n))));
     }
 
     public SseEmitter streamForUser(String username){
