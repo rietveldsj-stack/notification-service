@@ -1,6 +1,7 @@
 package com.dev.notification_service.notification;
 
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.databind.ObjectMapper;
@@ -45,8 +46,9 @@ public class SseService {
             }
             for (SseEmitter emitter : userEmitters) {
                 try {
-                    emitter.send(SseEmitter.event().data(json, MediaType.APPLICATION_JSON));
-                } catch (IOException e) {
+                    emitter.send(SseEmitter.event()
+                            .data(json, MediaType.APPLICATION_JSON));
+                } catch (IOException | IllegalStateException ex) {
                     removeEmitter(userId, emitter);
                 }
             }
@@ -62,5 +64,19 @@ public class SseService {
                 emitters.remove(userId);
             }
         }
+    }
+
+    @Scheduled(fixedRate = 15000)
+    public void sendHeartbeat(){
+        emitters.forEach((userId, userEmitters) -> {
+
+            for (SseEmitter emitter : userEmitters) {
+                try {
+                    emitter.send(SseEmitter.event().comment("ping"));
+                } catch (IOException | IllegalStateException ex) {
+                    removeEmitter(userId, emitter);
+                }
+            }
+        });
     }
 }
