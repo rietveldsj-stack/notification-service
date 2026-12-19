@@ -61,4 +61,11 @@ public class NotificationService {
 
         return sseService.subscribe(user.getId());
     }
+
+    public List<Notification> getNotifications(String username){
+
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        return notificationRepository.findAllForUserWithTopic(user.getId());
+    }
 }
